@@ -1,0 +1,54 @@
+########## 函数级指令比对（A 固件）##########
+
+=== A A1.02->A1.03
+  函数总数 799  完全相同(≥98%)=4  有改动=215  缺失=4
+  改动最大的 20 个函数:
+    FUN_00087c12 @file:0x047c12 size=44 相似度=0.05 shift=+102
+    FUN_00087c8c @file:0x047c8c size=66 相似度=0.06 shift=+204
+    FUN_00088b64 @file:0x048b64 size=62 相似度=0.07 shift=+30
+    FUN_00089544 @file:0x049544 size=58 相似度=0.08 shift=-110
+    FUN_0008780c @file:0x04780c size=194 相似度=0.08 shift=+188
+    FUN_00087cce @file:0x047cce size=76 相似度=0.08 shift=-62
+    FUN_000894e2 @file:0x0494e2 size=80 相似度=0.08 shift=+180
+    FUN_0008ac7c @file:0x04ac7c size=54 相似度=0.09 shift=-128
+    FUN_00089724 @file:0x049724 size=76 相似度=0.09 shift=-12
+    FUN_00089e3c @file:0x049e3c size=50 相似度=0.09 shift=+80
+    FUN_0008dd2a @file:0x04dd2a size=58 相似度=0.09 shift=+36
+    FUN_000844b8 @file:0x0444b8 size=70 相似度=0.09 shift=-24
+    FUN_00087c62 @file:0x047c62 size=42 相似度=0.10 shift=+74
+    FUN_0008796e @file:0x04796e size=60 相似度=0.11 shift=-4
+    FUN_00087eb8 @file:0x047eb8 size=38 相似度=0.11 shift=-256
+    FUN_0009c94a @file:0x05c94a size=132 相似度=0.12 shift=-256
+    FUN_00087686 @file:0x047686 size=176 相似度=0.12 shift=-238
+    FUN_00090e1a @file:0x050e1a size=60 相似度=0.12 shift=+2
+    FUN_00089dca @file:0x049dca size=114 相似度=0.12 shift=+58
+    FUN_00087ede @file:0x047ede size=156 相似度=0.13 shift=+130
+
+=== A A1.03->A1.10
+  函数总数 799  完全相同(≥98%)=1  有改动=210  缺失=2
+  改动最大的 20 个函数:
+    FUN_00087e86 @file:0x047e86 size=50 相似度=0.05 shift=+210
+    FUN_0008cac2 @file:0x04cac2 size=712 相似度=0.06 shift=-226
+    FUN_0008d542 @file:0x04d542 size=260 相似度=0.06 shift=-22
+    FUN_00087eb8 @file:0x047eb8 size=38 相似度=0.06 shift=-84
+    FUN_00087b76 @file:0x047b76 size=64 相似度=0.07 shift=-64
+    FUN_00082450 @file:0x042450 size=108 相似度=0.07 shift=+102
+    FUN_000977de @file:0x0577de size=28 相似度=0.07 shift=+244
+    FUN_000824f8 @file:0x0424f8 size=122 相似度=0.07 shift=+176
+    FUN_000978a4 @file:0x0578a4 size=32 相似度=0.07 shift=+186
+    FUN_000878ce @file:0x0478ce size=30 相似度=0.08 shift=+208
+    FUN_0009778c @file:0x05778c size=58 相似度=0.08 shift=-140
+    FUN_0008702a @file:0x04702a size=1068 相似度=0.08 shift=+62
+    FUN_00082334 @file:0x042334 size=142 相似度=0.08 shift=-252
+    FUN_00087ede @file:0x047ede size=156 相似度=0.08 shift=+244
+    FUN_0009dc94 @file:0x05dc94 size=780 相似度=0.08 shift=-168
+    FUN_00089e3c @file:0x049e3c size=50 相似度=0.09 shift=-228
+    FUN_00091cf6 @file:0x051cf6 size=340 相似度=0.09 shift=+230
+    FUN_0008b22e @file:0x04b22e size=52 相似度=0.09 shift=-198
+    FUN_0008dc14 @file:0x04dc14 size=278 相似度=0.09 shift=-42
+    FUN_00087cce @file:0x047cce size=76 相似度=0.09 shift=-56
+
+=== A A1.10->A1.11
+  函数总数 799  完全相同(≥98%)=212  有改动=1  缺失=0
+  改动最大的 1 个函数:
+    FUN_0009c9ce @file:0x05c9ce size=672 相似度=0.92 shift=+42
