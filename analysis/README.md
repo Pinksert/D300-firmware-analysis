@@ -7,8 +7,7 @@
 | `firmware-diff-analysis.md` | 字节级 | CRC 校验、头部字段、逐字节 diff、字符串偏移、对齐后真实差异 |
 | `fr-asm-analysis.md` | 指令级 | Fujitsu FR 反汇编、函数级指令比对，定位到具体函数与指令 |
 | `func-diff-report.txt` | 原始证据 | A 固件 799 个函数逐函数比对的完整结果 |
-| `aperture-drive-analysis.md` | 指令级（1.10→1.11 专题） | 光圈驱动 / 电磁光圈：1.11 相对 1.10 的 4 处语义改动与机械/电磁光圈分流开关 |
-| `aperture-drive-column.md` | 专栏文案 | 同上的讲故事版（B 站第四篇），含推理与踩坑过程 |
+| `aperture-drive-analysis.md` | 指令级（1.10→1.11 专题） | 光圈驱动 / 电磁光圈：1.11 相对 1.10 的 4 处语义改动与机械/电磁光圈分流开关（已合并原专栏文案的推理与踩坑记录） |
 | `struct-tables-cross-version.md` | 结构表级（B 固件三版） | PTP 6 张功能表 + UI 显示描述符表 + 档位标签表 + stride-8 结构扫描，跨版本语义比对 |
 | `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本 |
 

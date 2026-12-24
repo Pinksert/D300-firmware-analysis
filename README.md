@@ -195,7 +195,7 @@ print(hex(binascii.crc_hqx(d[:-2], 0)), d[-2:].hex())   # 0x4f36  '4f36'
 ## 相关仓库
 
 - D300S 加密固件解析：<https://github.com/Pinksert/D300S-firmware-analysis>
-- D300 1.10 / 1.11 指令级比对（光圈驱动 · 电磁光圈）：已合入本仓库 [`analysis/aperture-drive-analysis.md`](analysis/aperture-drive-analysis.md) 与 [`analysis/aperture-drive-column.md`](analysis/aperture-drive-column.md)；原仓库 <https://github.com/Pinksert/D300-electromagnetic-aperture-analysis> 作为历史来源保留
+- D300 1.10 / 1.11 指令级比对（光圈驱动 · 电磁光圈）：已合入本仓库 [`analysis/aperture-drive-analysis.md`](analysis/aperture-drive-analysis.md)；原仓库 <https://github.com/Pinksert/D300-electromagnetic-aperture-analysis> 作为历史来源保留
 
 ## 免责声明
 

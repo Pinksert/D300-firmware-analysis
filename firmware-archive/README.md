@@ -84,7 +84,7 @@ D300 采用 **A / B 双固件**结构，两枚固件必须配套升级，只升�
   - 页面上的 crossgate 跳转链接会过期，直链更稳定。
 - **1.10 官方说明（文章 000055657）**：<https://www.nikonimgsupport.com/cn/NICS_article?articleNo=000055657&lang=zh_CN>
 - **1.11 官方说明（文章 000055596）**：<https://www.nikonimgsupport.com/cn/NICS_article?articleNo=000055596&lang=zh_CN>
-- **1.10 A/B 固件**：原独立仓库 <https://github.com/Pinksert/D300-electromagnetic-aperture-analysis>（镜像已在本目录 `v1.10/`、`v1.11/`，SHA-256 一致；该仓库的分析文档已合入 `analysis/aperture-drive-analysis.md` 与 `analysis/aperture-drive-column.md`）
+- **1.10 A/B 固件**：原独立仓库 <https://github.com/Pinksert/D300-electromagnetic-aperture-analysis>（镜像已在本目录 `v1.10/`、`v1.11/`，SHA-256 一致；该仓库的分析文档已合入 `analysis/aperture-drive-analysis.md`）
 
 ## 四、本地文件清单
 
