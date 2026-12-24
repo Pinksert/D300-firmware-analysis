@@ -10,7 +10,8 @@
 | `aperture-drive-analysis.md` | 指令级（1.10→1.11 专题） | 光圈驱动 / 电磁光圈：1.11 相对 1.10 的 4 处语义改动与机械/电磁光圈分流开关（已合并原专栏文案的推理与踩坑记录） |
 | `struct-tables-cross-version.md` | 结构表级（B 固件三版） | PTP 6 张功能表 + UI 显示描述符表 + 档位标签表 + stride-8 结构扫描，跨版本语义比对 |
 | `a-struct-tables-cross-version.md` | 结构表级（A 固件四版） | 4 张 stride-4 函数指针分发表 + 159 项函数入口表 + 80 项 IPC 命令表 + 尾部向量表，跨版本平移与指令序列比对 |
-| `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本（含 `b_struct_tables.py`、`a_struct_tables.py`） |
+| `code-function-map.md` | 代码-功能映射（A / B） | 汇总各来源已验证的「代码地址 ↔ 功能」锚点，统一 A/B 地址口径并逐条静态复核，附总体分区与证据分级 |
+| `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本（含 `b_struct_tables.py`、`a_struct_tables.py`、`code_function_map.py`） |
 
 ## 核心结论速览
 
@@ -73,4 +74,5 @@ python tools/fr_disasm.py        # MAME frdasm.cpp 的 Python 移植（备用解
 ```bash
 python tools/b_struct_tables.py --md struct-tables-cross-version.md   # B 固件三版
 python tools/a_struct_tables.py --md a-struct-tables-cross-version.md # A 固件四版
+python tools/code_function_map.py --md code-function-map.md           # A/B 代码-功能映射
 ```
