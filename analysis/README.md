@@ -11,7 +11,8 @@
 | `struct-tables-cross-version.md` | 结构表级（B 固件三版） | PTP 6 张功能表 + UI 显示描述符表 + 档位标签表 + stride-8 结构扫描，跨版本语义比对 |
 | `a-struct-tables-cross-version.md` | 结构表级（A 固件四版） | 4 张 stride-4 函数指针分发表 + 159 项函数入口表 + 80 项 IPC 命令表 + 尾部向量表，跨版本平移与指令序列比对 |
 | `code-function-map.md` | 代码-功能映射（A / B） | 汇总各来源已验证的「代码地址 ↔ 功能」锚点，统一 A/B 地址口径并逐条静态复核，附总体分区与证据分级 |
-| `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本（含 `b_struct_tables.py`、`a_struct_tables.py`、`code_function_map.py`） |
+| `dpof-print-params.md` | 功能归属（B 固件专题） | 坐实 1.10 新增的 24 条 Hi/Lo 档位标签表归属 DPOF/PictBridge 打印脚本：字符串字典、查表函数 `0x1F2760`、参数解析器 `0x1F1B8E` 与字符串→内部码映射 |
+| `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本（含 `b_struct_tables.py`、`a_struct_tables.py`、`code_function_map.py`、`dpof_print_params.py`） |
 
 ## 核心结论速览
 
@@ -21,7 +22,7 @@
 - **1.11 的 4 处语义改动全部落在 A 固件的镜头 / 光圈驱动代码**（见 `aperture-drive-analysis.md`）：新增「电磁光圈」状态位（bit 6）跳过机械光圈流程、镜头数据多读一个字段并新增 ×195 乘法、初始化多写常量 90、写回位宽 `sth`→`stb`；光圈行程常量 `7812 / 17578 / 17969` 未变，B 固件 15 种语言文案未改。
 - **结构表面在三版之间基本冻结**（见 `struct-tables-cross-version.md`）：6 张 PTP 表共 143 条命令码三版完全一致；handler 指令有实质改动的只有 1.03→1.10 的 5 条与 1.10→1.11 的 4 条；UI 显示描述符表 1.10→1.11 零语义变化、1.03→1.10 仅 9 槽（含 4 个值/方式改动、5 个 handler 重写）。
 - **A 固件结构表跨四版同样高度稳定**（见 `a-struct-tables-cross-version.md`）：4 张 stride-4 函数指针分发表、159 项函数入口表、80 项 IPC 命令表均可唯一结构扫描定位，尾部向量表四版逐字节一致；1.10→1.11 的 4 张分发表指针逐条完全相同，159 项函数入口表仅中段 55 条 `+74`（纯地址重定位，指令序列零实质改动），IPC 表仅 3 槽 RAM 指针各 `+4`；改动集中在 1.03→1.10 大版本。
-- **1.10 新增了 23 条档位标签表**（`Hi 2.7 … Lo 0.3`，1.03 没有，1.11 原样保留）：从命名看像是曝光补偿的 Hi/Lo 显示档位，但尚未追到调用点，归属待验证。
+- **1.10 新增的 24 条 Hi/Lo 档位标签表归属已坐实**（见 `dpof-print-params.md`）：`Hi 3`–`Hi 0.3`、`Lo 3`–`Lo 0.3`（编号 `0x8391`–`0x83A8`，1.03 没有，1.11 原样保留）并非孤立数据，而是 B 固件 DPOF / PictBridge 打印脚本「拍摄参数字符串 → u16 内部码」解析器的一环——由 `0x1F2760`（B1.10 `0x1F27DA`）查表、`0x1F1B8E` 调用，与 `MATRIX`/`MANUAL` 等同属 `0x81xx`–`0x84xx` 参数码区间。
 - 7 个镜像 CRC-16/CCITT-FALSE 全部校验通过。
 
 ## 复现方法
@@ -75,4 +76,5 @@ python tools/fr_disasm.py        # MAME frdasm.cpp 的 Python 移植（备用解
 python tools/b_struct_tables.py --md struct-tables-cross-version.md   # B 固件三版
 python tools/a_struct_tables.py --md a-struct-tables-cross-version.md # A 固件四版
 python tools/code_function_map.py --md code-function-map.md           # A/B 代码-功能映射
+python tools/dpof_print_params.py --md dpof-print-params.md           # DPOF 打印参数解析链
 ```

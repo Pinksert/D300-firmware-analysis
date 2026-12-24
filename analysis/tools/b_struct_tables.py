@@ -17,7 +17,10 @@ B 固件结构表跨版本比对（纯静态、本机 Windows 原生 Python，�
   3. 定位 UI 显示描述符表（70 槽 × 16 B）：格式
        +0x00 状态字节指针 u32（0 = 空槽） +0x04 数值 u32 +0x08 方式 u32(0/1/2) +0x0C 处理函数 u32
      比对三版本的槽位语义差异。
-  4. 扫描 1.10/1.11 新增、1.03 不存在的表（0x839C..0x83A8 共 23 条，指向 "Lo 0.3" 等档位串）。
+  4. 扫描 1.10/1.11 新增、1.03 不存在的档位标签表（24 条 × 8 B）：
+     条目为 u32 标签指针 + u16 编号 + u16 填充，ptr==0 终止；
+     编号 0x839C..0x8391 对应 "Hi 3".."Hi 0.3"，0x83A8..0x839D 对应 "Lo 3".."Lo 0.3"。
+     同时扫描代码中对表首的 ldi:32 引用。
 
 用法
   python b_struct_tables.py            # 打印报告
@@ -241,30 +244,52 @@ def _is_label(data, ptr, maxlen=16):
 
 
 def scan_label_tables(data, min_len=8):
-    """扫描「code + pad + 指向 ASCII 标签的指针」的 stride-8 表，返回 [(vaddr, n, [(code,label)])]"""
+    """扫描「ptr(u32) + code(u16) + pad(u16)」的 stride-8 表，ptr==0 为终止哨兵。
+
+    返回 [(vaddr, n, [(code, label)], end_vaddr)]。
+    """
     res = []
     i = 0
     n = len(data)
     while i < n - 8:
         items = []
         j = i
+        term = None
         while j + 8 <= n:
-            pad = struct.unpack(">H", data[j + 2:j + 4])[0]
-            ptr = struct.unpack(">I", data[j + 4:j + 8])[0]
-            code = struct.unpack(">H", data[j:j + 2])[0]
-            if pad != 0 or ptr % 8 or not (PTR_LO <= ptr < PTR_HI):
+            ptr = struct.unpack(">I", data[j:j + 4])[0]
+            code = struct.unpack(">H", data[j + 4:j + 6])[0]
+            pad = struct.unpack(">H", data[j + 6:j + 8])[0]
+            if ptr == 0:
+                term = j
+                break
+            if pad != 0 or not (PTR_LO <= ptr < PTR_HI):
                 break
             lb = _is_label(data, ptr)
             if not lb:
                 break
             items.append((code, lb))
             j += 8
-        if len(items) >= min_len:
-            res.append((i + BASE, len(items), items))
-            i = j
+        if len(items) >= min_len and term is not None:
+            res.append((i + BASE, len(items), items, term + BASE))
+            i = term + 8
         else:
             i += 2
     return res
+
+
+def scan_table_refs(data, vaddr):
+    """扫描代码里以 ldi:32（0x9F 8<reg> + u32 立即数）引用该地址的位置，返回 [指令 vaddr]。"""
+    pat = struct.pack(">I", vaddr)
+    hits = []
+    p = 0
+    while True:
+        k = data.find(pat, p)
+        if k < 0:
+            break
+        p = k + 1
+        if k >= 2 and data[k - 2] == 0x9F and (data[k - 1] & 0xF0) == 0x80:
+            hits.append(k - 2 + BASE)
+    return hits
 
 
 def main():
@@ -410,19 +435,30 @@ def main():
                    ("%.3f（仅地址平移）" % hsim if hsim is not None else "—")))
             P("")
 
-    # --- 4b. 标签表（code -> ASCII 标签）---
-    P("## 5. 字符串引用表（code → ASCII 标签，stride-8）")
+    # --- 4b. 标签表（ptr + code + pad）---
+    P("## 5. 档位标签表（标签字符串 → u16 编号，stride-8）")
+    P("")
+    P("条目布局：`+0 ptr(u32，指向 NUL 结尾 ASCII 标签)  +4 code(u16)  +6 pad(u16=0)`；`ptr==0` 为终止哨兵（不计条目）。")
     P("")
     labels = {}
     for v in VERS:
         rs = scan_label_tables(D[v])
         labels[v] = rs
-        for va, n, items in rs:
-            P("- **%s** `0x%X`：%d 条，标签：%s" % (v, va, n, "、".join("`%s`" % lb for _, lb in items)))
+        if not rs:
+            P("- **%s**：未发现该表" % v)
+            continue
+        for va, n, items, term in rs:
+            P("- **%s** `0x%X`：%d 条，终止哨兵 `0x%X`" % (v, va, n, term))
+            P("  - `code` 范围：`0x%X`（%s）→ `0x%X`（%s）" %
+              (items[0][0], items[0][1], items[-1][0], items[-1][1]))
+            P("  - 条目：%s" % "、".join("`%s`=`0x%X`" % (lb, c) for c, lb in items))
+            refs = scan_table_refs(D[v], va)
+            P("  - 代码引用（`ldi:32` 立即数为表首）：%s" %
+              ("、".join("`0x%X`" % r for r in refs) if refs else "无"))
     P("")
     for va, vb in [(VERS[0], VERS[1]), (VERS[1], VERS[2])]:
-        ka = [tuple(lb for _, lb in items) for _, _, items in labels[va]]
-        kb = [tuple(lb for _, lb in items) for _, _, items in labels[vb]]
+        ka = [tuple(lb for _, lb in items) for _, _, items, _t in labels[va]]
+        kb = [tuple(lb for _, lb in items) for _, _, items, _t in labels[vb]]
         P("- %s → %s：%s" % (va, vb, "标签表内容相同" if ka == kb else
                              ("%s 无标签表" % va if not ka else "存在差异")))
     P("")
@@ -456,8 +492,8 @@ def main():
             S("- **标签表 %s → %s**：%s。" % (va, vb, "内容相同" if
               [x[2] for x in ka] == [x[2] for x in kb] else "存在差异"))
         elif kb and not ka:
-            S("- **标签表 %s → %s**：%s 新增 %d 条（档位标签 Lo/Hi），%s 没有。" %
-              (va, vb, vb, kb[0][1], va))
+            S("- **档位标签表 %s → %s**：%s 新增 `0x%X`（%d 条，`0x%X`–`0x%X`，Hi/Lo 档位标签），%s 没有。" %
+              (va, vb, vb, kb[0][0], kb[0][1], kb[0][2][0][0], kb[0][2][-1][0], va))
     S("")
     S("> 注：状态字节指针是运行期 RAM 地址，版本间会整体重排，不能直接当作语义变化；")
     S("> 判定语义变化只看 值 / 方式 / 空槽状态，以及处理函数指令序列是否等价（泛化寄存器后相似度 ≥0.9995 视为仅地址平移）。")
