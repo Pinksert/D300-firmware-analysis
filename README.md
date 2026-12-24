@@ -11,7 +11,7 @@
 |---|---|
 | `README.md` | 固件逆向分析报告（本文） |
 | `firmware-archive/` | D300 各版本固件存档、版本谱系与升级内容，详见该目录 README |
-| `analysis/` | 跨版本差异分析：字节级 + FR 指令级 + 光圈驱动专题（原 D300-electromagnetic-aperture-analysis），含复现脚本，详见该目录 README |
+| `analysis/` | 固件深度分析：字节级 + FR 指令级跨版本差异、A/B 结构表跨版本比对、A/B 代码-功能映射、光圈驱动专题（原 D300-electromagnetic-aperture-analysis），含复现脚本，详见该目录 README |
 | `D300_NT(Sc)04.pdf` | 官方说明书（简体中文，452 页，供交叉印证固件发现） |
 
 固件镜像均已归入 `firmware-archive/v1.11/`，即本文分析所用的 A/B 固件。
@@ -28,11 +28,18 @@
 
 各版本升级内容与下载来源见 `firmware-archive/README.md`。
 
-## 处理器平台（解析结论）
+## 处理器平台（固件解析结论）
 
-- 架构：Fujitsu **FR 系列 32 位 RISC，大端**；RTOS = Softune REALOS/FR（micro-ITRON）。
-- A 处理器 ≈ 富士通 MB91360 系列（512 KB Flash）；B 处理器同为 FR 但不同型号，带外部存储器总线（XIP）。
-- 整机至少 3 颗处理器：EXPEED 图像 ASIC ＋ 主控 MCU(B) ＋ 协处理器 MCU(A)。
+> 本节只列**从 D300 A/B 两份固件镜像本体直接得出的结论**（指令解码 + 内嵌字符串）。
+> 芯片具体型号（如 MB91360）、外部总线 / XIP、以及 EXPEED 图像 ASIC 等整机硬件属于固件之外的推断，
+> 本仓库不分析其固件、不下结论。
+
+- **架构（固件实证）**：Fujitsu **FR 系列 32 位 RISC，大端**，16/32 位混合指令；
+  RTOS = Softune **REALOS/FR**（micro-ITRON）。依据：A 固件 `0x7E471`、B 固件 `0x00073D`
+  内嵌的 `Softune REALOS/FR ... based on micro-ITRON ... FUJITSU LIMITED` 版权串，以及 FR 指令解码结果。
+- **双镜像分工（固件实证）**：A / B 均为 FR 架构、各自独立运行 REALOS/FR；
+  A（512 KiB，IO 协处理器）负责测光 / 对焦 / 按键 / 镜头与光圈驱动，
+  B（7 MiB，主控）负责 UI、图像处理、PTP、FAT 与多语言文本（详见 [`analysis/code-function-map.md`](analysis/code-function-map.md)）。
 
 ## 固件 bin 文件分析报告
 
@@ -42,8 +49,11 @@
 
 这是 D300 Ver.1.11 固件升级包解包后的两个主体镜像。尼康把固件拆成两块独立烧写的映像：
 
-- **Firmware A**（512 KiB）——主控 CPU 的**程序代码**映像，含 FR 机器码、RTOS 内核、引导与升级逻辑，另有一段 NEC CIPHERUNICORN-S 版权串（用途未验证，见 3.4）。
-- **Firmware B**（7 MiB）——**资源/数据**映像，含多语言 UI 文本表、图像处理参数表、ICC 色彩配置、DPOF/PictBridge 打印脚本、GPS 与 WT-4 字符串，以及一块高熵压缩数据。
+- **Firmware A**（512 KiB）——**IO 协处理器**的程序代码映像，含 FR 机器码、RTOS 内核、A↔B IPC 协议、镜头/光圈驱动与命令构造函数群，另有一段 NEC CIPHERUNICORN-S 版权串（用途未验证，见 3.4）。
+- **Firmware B**（7 MiB）——**主控**的程序代码 + 资源数据映像，含启动/升级、FAT、PTP、UI 绘制等主代码段，以及多语言 UI 文本表、图像处理参数表、ICC 色彩配置、DPOF/PictBridge 打印脚本、GPS 与 WT-4 字符串，以及一块高熵压缩数据。
+
+> 注：以上 A/B 角色分工是后续经指令级 / 结构表 / 仿真交叉验证后的结论（见 [`analysis/code-function-map.md`](analysis/code-function-map.md)）；
+> 早期仅凭熵与字符串曾把 A 粗略称为「主控程序」、B 称为「资源/数据」，已按实测更正。
 
 两个文件**均未加密**，尾部各带 2 字节 CRC-16 且校验值完全匹配，说明文件完整未被篡改。
 
