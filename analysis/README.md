@@ -12,7 +12,8 @@
 | `a-struct-tables-cross-version.md` | 结构表级（A 固件四版） | 4 张 stride-4 函数指针分发表 + 159 项函数入口表 + 80 项 IPC 命令表 + 尾部向量表，跨版本平移与指令序列比对 |
 | `code-function-map.md` | 代码-功能映射（A / B） | 汇总各来源已验证的「代码地址 ↔ 功能」锚点，统一 A/B 地址口径并逐条静态复核，附总体分区与证据分级 |
 | `dpof-print-params.md` | 功能归属（B 固件专题） | 坐实 1.10 新增的 24 条 Hi/Lo 档位标签表归属 DPOF/PictBridge 打印脚本：字符串字典、查表函数 `0x1F2760`、参数解析器 `0x1F1B8E` 与字符串→内部码映射 |
-| `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本（含 `b_struct_tables.py`、`a_struct_tables.py`、`code_function_map.py`、`dpof_print_params.py`） |
+| `processor-architecture.md` | 架构判定（A / B） | 从固件本体实证 A/B 处理器架构：可确定为 Fujitsu FR 系列 + REALOS/FR，具体子系列/型号无证据不可判定；含版权串、指令集画像、内存映射四类证据 |
+| `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本（含 `b_struct_tables.py`、`a_struct_tables.py`、`code_function_map.py`、`dpof_print_params.py`、`processor_architecture.py`） |
 
 ## 核心结论速览
 
@@ -77,4 +78,5 @@ python tools/b_struct_tables.py --md struct-tables-cross-version.md   # B 固件
 python tools/a_struct_tables.py --md a-struct-tables-cross-version.md # A 固件四版
 python tools/code_function_map.py --md code-function-map.md           # A/B 代码-功能映射
 python tools/dpof_print_params.py --md dpof-print-params.md           # DPOF 打印参数解析链
+python tools/processor_architecture.py --md processor-architecture.md # A/B 处理器架构判定
 ```
