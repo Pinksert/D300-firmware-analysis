@@ -11,7 +11,7 @@
 |---|---|
 | `README.md` | 固件逆向分析报告（本文） |
 | `firmware-archive/` | D300 各版本固件存档、版本谱系与升级内容，详见该目录 README |
-| `analysis/` | 跨版本差异分析：字节级 + FR 指令级，含复现脚本，详见该目录 README |
+| `analysis/` | 跨版本差异分析：字节级 + FR 指令级 + 光圈驱动专题（原 D300-electromagnetic-aperture-analysis），含复现脚本，详见该目录 README |
 | `D300_NT(Sc)04.pdf` | 官方说明书（简体中文，452 页，供交叉印证固件发现） |
 
 固件镜像均已归入 `firmware-archive/v1.11/`，即本文分析所用的 A/B 固件。
@@ -195,7 +195,7 @@ print(hex(binascii.crc_hqx(d[:-2], 0)), d[-2:].hex())   # 0x4f36  '4f36'
 ## 相关仓库
 
 - D300S 加密固件解析：<https://github.com/Pinksert/D300S-firmware-analysis>
-- D300 1.10 / 1.11 指令级比对（光圈驱动 · 电磁光圈）：<https://github.com/Pinksert/D300-electromagnetic-aperture-analysis>
+- D300 1.10 / 1.11 指令级比对（光圈驱动 · 电磁光圈）：已合入本仓库 [`analysis/aperture-drive-analysis.md`](analysis/aperture-drive-analysis.md) 与 [`analysis/aperture-drive-column.md`](analysis/aperture-drive-column.md)；原仓库 <https://github.com/Pinksert/D300-electromagnetic-aperture-analysis> 作为历史来源保留
 
 ## 免责声明
 
