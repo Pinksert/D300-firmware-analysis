@@ -9,7 +9,8 @@
 | `func-diff-report.txt` | 原始证据 | A 固件 799 个函数逐函数比对的完整结果 |
 | `aperture-drive-analysis.md` | 指令级（1.10→1.11 专题） | 光圈驱动 / 电磁光圈：1.11 相对 1.10 的 4 处语义改动与机械/电磁光圈分流开关（已合并原专栏文案的推理与踩坑记录） |
 | `struct-tables-cross-version.md` | 结构表级（B 固件三版） | PTP 6 张功能表 + UI 显示描述符表 + 档位标签表 + stride-8 结构扫描，跨版本语义比对 |
-| `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本 |
+| `a-struct-tables-cross-version.md` | 结构表级（A 固件四版） | 4 张 stride-4 函数指针分发表 + 159 项函数入口表 + 80 项 IPC 命令表 + 尾部向量表，跨版本平移与指令序列比对 |
+| `tools/*.py` | 复现脚本 | 上述分析所用的 Python 脚本（含 `b_struct_tables.py`、`a_struct_tables.py`） |
 
 ## 核心结论速览
 
@@ -18,6 +19,7 @@
 - **字节 diff 会虚高**：A 固件版本演进是「重编译 + 地址重定位」模式，大量 RAM 地址（0x3Fxxx EEPROM 区）随版本递增，须按平移量对齐或做函数级语义比对才能看清真实改动。
 - **1.11 的 4 处语义改动全部落在 A 固件的镜头 / 光圈驱动代码**（见 `aperture-drive-analysis.md`）：新增「电磁光圈」状态位（bit 6）跳过机械光圈流程、镜头数据多读一个字段并新增 ×195 乘法、初始化多写常量 90、写回位宽 `sth`→`stb`；光圈行程常量 `7812 / 17578 / 17969` 未变，B 固件 15 种语言文案未改。
 - **结构表面在三版之间基本冻结**（见 `struct-tables-cross-version.md`）：6 张 PTP 表共 143 条命令码三版完全一致；handler 指令有实质改动的只有 1.03→1.10 的 5 条与 1.10→1.11 的 4 条；UI 显示描述符表 1.10→1.11 零语义变化、1.03→1.10 仅 9 槽（含 4 个值/方式改动、5 个 handler 重写）。
+- **A 固件结构表跨四版同样高度稳定**（见 `a-struct-tables-cross-version.md`）：4 张 stride-4 函数指针分发表、159 项函数入口表、80 项 IPC 命令表均可唯一结构扫描定位，尾部向量表四版逐字节一致；1.10→1.11 的 4 张分发表指针逐条完全相同，159 项函数入口表仅中段 55 条 `+74`（纯地址重定位，指令序列零实质改动），IPC 表仅 3 槽 RAM 指针各 `+4`；改动集中在 1.03→1.10 大版本。
 - **1.10 新增了 23 条档位标签表**（`Hi 2.7 … Lo 0.3`，1.03 没有，1.11 原样保留）：从命名看像是曝光补偿的 Hi/Lo 显示档位，但尚未追到调用点，归属待验证。
 - 7 个镜像 CRC-16/CCITT-FALSE 全部校验通过。
 
@@ -63,3 +65,12 @@ python tools/fr_disasm.py        # MAME frdasm.cpp 的 Python 移植（备用解
 ```
 
 注：完整反汇编清单共约 237 万行 / 99 MB，未纳入本仓库，可用 `fr_asm_diff.py` 重新生成。
+
+### 结构表级比对（`b_struct_tables.py`、`a_struct_tables.py`，2 个）
+
+同样依赖 `D300-emulator-analysis/emu/fr_dis.py` 解码器（用于目标函数指令序列相似度）；加 `--md FILE` 可另存 Markdown 报告：
+
+```bash
+python tools/b_struct_tables.py --md struct-tables-cross-version.md   # B 固件三版
+python tools/a_struct_tables.py --md a-struct-tables-cross-version.md # A 固件四版
+```
